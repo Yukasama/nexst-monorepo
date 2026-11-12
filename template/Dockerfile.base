@@ -1,9 +1,8 @@
-ARG BUN_VERSION
+ARG NODE_VERSION
 
-FROM dhi.io/bun:${BUN_VERSION}-alpine-dev
-ENV PATH="/root/.bun/bin:${PATH}"
+FROM dhi.io/node:${NODE_VERSION}-alpine-dev
 WORKDIR /app
 COPY package.json ./
-RUN --mount=type=cache,id=bun-turbo-install,sharing=locked,target=/root/.bun/install/cache \
-    bun add -g turbo@$(bun -p 'require("./package.json").devDependencies.turbo')
+RUN --mount=type=cache,id=npm,sharing=locked,target=/root/.npm \
+    npm install -g turbo@$(node -p 'require("./package.json").devDependencies.turbo')
 COPY . .

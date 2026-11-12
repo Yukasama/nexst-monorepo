@@ -1,11 +1,13 @@
 {
   "name": "nexst-monorepo",
   "private": true,
-  "workspaces": ["cli"],
   "scripts": {
-    "test": "bun run --cwd cli test",
-    "test:matrix": "bun run --cwd cli test:matrix",
-    "lint": "bun run --cwd cli lint && bun run --cwd cli lint:ts"
+    "test": "pnpm --dir cli run test",
+    "test:matrix": "pnpm --dir cli run test:matrix",
+    "lint": "pnpm --dir cli run lint && pnpm --dir cli run lint:ts"
   },
-  "packageManager": "bun@1.4.2"
+  "engines": {
+    "node": "^26"
+  },
+  "packageManager": "pnpm@12.18.0"
 }

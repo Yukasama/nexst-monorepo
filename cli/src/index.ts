@@ -10,14 +10,14 @@ import {
   type CredentialSpec,
   type Credentials,
   validateCredential,
-} from "./credentials.js";
-import { FEATURE_NAMES, FEATURES, type FeatureName } from "./features.js";
-import { generate, NAME_PATTERN } from "./generate.js";
+} from "./credentials.ts";
+import { FEATURE_NAMES, FEATURES, type FeatureName } from "./features.ts";
+import { generate, NAME_PATTERN } from "./generate.ts";
 
 const HELP = `
 Usage: create-nexst-monorepo [directory] [options]
 
-Scaffolds a Next.js + NestJS monorepo (bun, turbo, oxlint, vitest, Playwright,
+Scaffolds a Next.js + NestJS monorepo (pnpm, turbo, oxlint, vitest, Playwright,
 Prisma, Docker, kustomize, GitHub Actions).
 
 Options:
@@ -27,7 +27,7 @@ Options:
   --worker / --no-worker   BullMQ worker app + Redis
   --owner <name>           GitHub owner for ghcr.io images   (default: your-org)
   --domain <domain>        Production domain                  (default: example.com)
-  --no-install             Skip bun install, formatting and prisma generate
+  --no-install             Skip pnpm install, formatting and prisma generate
   --no-git                 Skip git init and the initial commit
   -y, --yes                Accept defaults for everything not given as a flag
   -h, --help               Show this help
@@ -253,14 +253,15 @@ async function main(): Promise<void> {
   if (values.install) {
     installed =
       (await step("Installing dependencies", "Installed dependencies", [
-        ["bun", ["install"], targetDir],
+        // The template lockfile still lists the stripped features; CI=true would freeze it.
+        ["pnpm", ["install", "--no-frozen-lockfile"], targetDir],
       ])) &&
       (await step("Generating Prisma client", "Generated Prisma client", [
-        ["bunx", ["--bun", "prisma", "generate"], path.join(targetDir, "apps/api")],
+        ["pnpm", ["exec", "prisma", "generate"], path.join(targetDir, "apps/api")],
       ])) &&
-      (await step("Formatting", "Formatted", [["bun", ["run", "fmt"], targetDir]]));
+      (await step("Formatting", "Formatted", [["pnpm", ["run", "fmt"], targetDir]]));
     if (!installed)
-      p.log.warn("Setup did not finish; run `bun install` and `bun run fmt` yourself.");
+      p.log.warn("Setup did not finish; run `pnpm install` and `pnpm run fmt` yourself.");
   }
 
   if (values.git) {
@@ -281,9 +282,9 @@ async function main(): Promise<void> {
   p.note(
     [
       `cd ${relativeDir}`,
-      ...(installed ? [] : ["bun install"]),
-      "(cd apps/api && bunx --bun prisma migrate deploy)",
-      "bun dev",
+      ...(installed ? [] : ["pnpm install"]),
+      "(cd apps/api && pnpm exec prisma migrate deploy)",
+      "pnpm dev",
     ]
       .map((line) => styleText("cyan", line))
       .join("\n"),

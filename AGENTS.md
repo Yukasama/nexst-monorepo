@@ -1,7 +1,7 @@
 # nexst-monorepo
 
 Two parts: `template/` (a complete monorepo with every optional feature enabled; it has
-its own `AGENTS.md`, `bun.lock` and checks) and `cli/` (`create-nexst-monorepo`).
+its own `AGENTS.md`, `pnpm-lock.yaml` and checks) and `cli/` (`create-nexst-monorepo`).
 
 ## How features are stripped
 
@@ -22,10 +22,10 @@ its own `AGENTS.md`, `bun.lock` and checks) and `cli/` (`create-nexst-monorepo`)
 
 ## Rules
 
-- A template change is done when `cd template && bun run lint:ts && bun run lint &&
-  bun run fmt:check && bun run unused && bun run test:unit` pass **and**
-  `bun run test:matrix` (from the repo root) passes (every feature combination generates, typechecks,
+- A template change is done when `cd template && pnpm run lint:ts && pnpm run lint &&
+  pnpm run fmt:check && pnpm run unused && pnpm run test:unit` pass **and**
+  `pnpm run test:matrix` (from the repo root) passes (every feature combination generates, typechecks,
   lints, formats, passes knip and unit tests, and has no leftover markers/tokens).
 - New feature-only files go into `features.ts`; new feature-only deps into its
   `packages` edits. A leftover import or dep shows up in the matrix as a TS/knip error.
-- `cli/` changes: `bun run test` in `cli/`.
+- `cli/` changes: `pnpm run test` in `cli/`.

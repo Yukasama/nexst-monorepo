@@ -1,4 +1,4 @@
-import type { FeatureName } from "./features.js";
+import type { FeatureName } from "./features.ts";
 
 /**
  * Values the CLI requires at init. Secrets only go into the generated, git-ignored

@@ -17,7 +17,7 @@ const preview: Preview = {
   ],
   parameters: {
     a11y: {
-      // Every story is an axe check in `bun run test:unit`; violations fail the run.
+      // Every story is an axe check in `pnpm run test:unit`; violations fail the run.
       test: "error",
     },
     controls: {

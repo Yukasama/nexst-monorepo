@@ -10,11 +10,7 @@ import type {
 } from "graphql";
 
 /**
- * Ported from `graphql-depth-limit` (github.com/stems/graphql-depth-limit):
- * that package's `require("graphql")` can't be satisfied under Bun, whose
- * `graphql` package.json resolves to an ESM build Bun refuses to require()
- * synchronously. Node never hit this because it has no "bun" export
- * condition active and falls through to the CJS build instead.
+ * Ported from `graphql-depth-limit` (github.com/stems/graphql-depth-limit).
  */
 export function depthLimit(maxDepth: number): ValidationRule {
   return (context: ValidationContext): ASTVisitor => {

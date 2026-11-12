@@ -2,9 +2,9 @@
 **
 
 !package.json
-!bun.lock
+!pnpm-lock.yaml
 !turbo.json
-!bunfig.toml
+!pnpm-workspace.yaml
 
 !apps/web/package.json
 !apps/api/package.json

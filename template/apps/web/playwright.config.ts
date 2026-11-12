@@ -19,7 +19,7 @@ export default defineConfig({
   },
 
   webServer: {
-    command: "bun run start",
+    command: "pnpm start",
     env: {
       NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001",
       NEXT_PUBLIC_HOST_URL: process.env.NEXT_PUBLIC_HOST_URL || "http://localhost:3000",

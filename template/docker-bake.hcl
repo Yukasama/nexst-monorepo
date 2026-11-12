@@ -1,5 +1,5 @@
-variable "BUN_VERSION" {
-  default = "1.4.2"
+variable "NODE_VERSION" {
+  default = "26.8.1"
 }
 
 variable "NEXT_PUBLIC_HOST_URL" {
@@ -32,7 +32,7 @@ target "docker-metadata-action" {
 target "base" {
   dockerfile = "Dockerfile.base"
   args = {
-    BUN_VERSION = BUN_VERSION
+    NODE_VERSION = NODE_VERSION
   }
 }
 
@@ -49,7 +49,7 @@ target "api" {
   dockerfile = "apps/api/Dockerfile"
   target     = "runtime"
   args = {
-    BUN_VERSION = BUN_VERSION
+    NODE_VERSION = NODE_VERSION
   }
 }
 
@@ -58,7 +58,7 @@ target "api-migrate" {
   dockerfile = "apps/api/Dockerfile"
   target     = "migrator"
   args = {
-    BUN_VERSION = BUN_VERSION
+    NODE_VERSION = NODE_VERSION
   }
 }
 # @if worker
@@ -67,7 +67,7 @@ target "worker" {
   inherits   = ["_app"]
   dockerfile = "apps/worker/Dockerfile"
   args = {
-    BUN_VERSION = BUN_VERSION
+    NODE_VERSION = NODE_VERSION
   }
 }
 # @endif
@@ -76,7 +76,7 @@ target "web" {
   inherits   = ["_app"]
   dockerfile = "apps/web/Dockerfile"
   args = {
-    BUN_VERSION          = BUN_VERSION
+    NODE_VERSION         = NODE_VERSION
     NEXT_PUBLIC_HOST_URL = NEXT_PUBLIC_HOST_URL
     NEXT_PUBLIC_API_URL  = NEXT_PUBLIC_API_URL
     # @if auth

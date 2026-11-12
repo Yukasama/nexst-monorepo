@@ -15,9 +15,9 @@ cp apps/web/.env.example apps/web/.env
 <!-- @if worker -->
 cp apps/worker/.env.example apps/worker/.env
 <!-- @endif -->
-bun install
-(cd apps/api && bun run db:generate && bunx --bun prisma migrate deploy)
-bun dev
+pnpm install
+(cd apps/api && pnpm run db:generate && pnpm exec prisma migrate deploy)
+pnpm dev
 ```
 
 - Web: http://localhost:3000
@@ -37,12 +37,12 @@ client (type "Web application") in the Google Cloud console with the redirect UR
 
 | Script | What it does |
 | --- | --- |
-| `bun dev` | Infra via docker compose + all apps in watch mode |
-| `bun run lint` / `lint:fix` | Oxlint (type-aware) |
-| `bun run fmt` / `fmt:check` | Oxfmt |
-| `bun run lint:ts` | TypeScript (tsgo) |
-| `bun run test:unit` | Vitest in every app |
-| `bun run unused` | knip |
+| `pnpm dev` | Infra via docker compose + all apps in watch mode |
+| `pnpm run lint` / `lint:fix` | Oxlint (type-aware) |
+| `pnpm run fmt` / `fmt:check` | Oxfmt |
+| `pnpm run lint:ts` | TypeScript (tsgo) |
+| `pnpm run test:unit` | Vitest in every app |
+| `pnpm run unused` | knip |
 
 ## Deployment
 

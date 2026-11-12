@@ -1,7 +1,7 @@
 import type { CodegenConfig } from "@graphql-codegen/cli";
 
 /**
- * `bun run codegen` — introspects the running API (or `CODEGEN_SCHEMA`) and
+ * `pnpm run codegen` — introspects the running API (or `CODEGEN_SCHEMA`) and
  * generates typed `graphql()` documents into src/generated/gql.
  */
 const config: CodegenConfig = {

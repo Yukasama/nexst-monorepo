@@ -1,0 +1,28 @@
+packages:
+  - apps/*
+  - packages/*
+
+allowBuilds:
+  '@apollo/protobufjs': false
+  '@nestjs/core': true
+  '@parcel/watcher': false
+  '@prisma/engines': true
+  '@scarf/scarf': false
+  '@swc/core': true
+  esbuild: true
+  msgpackr-extract: true
+  prisma: true
+  sharp: true
+
+# Optional peers that pnpm would otherwise satisfy from other workspace projects
+# (next/react from web, typescript from the root) and ship in the api image.
+overrides:
+  '@nestjs/graphql>typescript': '-'
+  '@nestjs/swagger>typescript': '-'
+  # @if auth
+  '@thallesp/nestjs-better-auth>typescript': '-'
+  better-auth>mysql2: '-'
+  better-auth>next: '-'
+  better-auth>react: '-'
+  better-auth>react-dom: '-'
+  # @endif

@@ -19,12 +19,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: oven-sh/setup-bun@v2
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
-          bun-version-file: package.json
-      - run: bun install --frozen-lockfile
-      - run: bun run lint
-      - run: bun run test
+          node-version-file: package.json
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run lint
+      - run: pnpm run test
 
   template:
     runs-on: ubuntu-latest
@@ -33,18 +35,23 @@ jobs:
         working-directory: template
     steps:
       - uses: actions/checkout@v6
-      - uses: oven-sh/setup-bun@v2
+      - uses: pnpm/action-setup@v6
         with:
-          bun-version-file: template/package.json
-      - run: bun install --frozen-lockfile --ignore-scripts
-      - run: cd apps/api && bunx --bun prisma generate
-      - run: bunx turbo run lint:ts lint fmt:check unused --continue
-      - run: bunx turbo run test:unit --filter=!@nexst/web
+          package_json_file: template/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: template/package.json
+          cache: pnpm
+          cache-dependency-path: template/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: cd apps/api && pnpm exec prisma generate
+      - run: pnpm turbo run lint:ts lint fmt:check unused --continue
+      - run: pnpm turbo run test:unit --filter=!@nexst/web
       - name: Web unit + Storybook (a11y) tests
         run: |
           cd apps/web
-          bunx playwright install --with-deps chromium
-          bun run test:unit
+          pnpm exec playwright install --with-deps chromium
+          pnpm run test:unit
 
   matrix:
     needs: [cli, template]
@@ -72,12 +79,14 @@ jobs:
           - 'auth,r2,ui,worker'
     steps:
       - uses: actions/checkout@v6
-      - uses: oven-sh/setup-bun@v2
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
-          bun-version-file: package.json
-      - run: bun install --frozen-lockfile
+          node-version-file: package.json
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - name: Generate and verify (${{ matrix.features || 'none' }})
-        run: cd cli && bun scripts/verify-matrix.ts "${{ matrix.features }}"
+        run: cd cli && node scripts/verify-matrix.ts "${{ matrix.features }}"
 
   publish:
     needs: matrix
@@ -85,14 +94,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: oven-sh/setup-bun@v2
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
-          bun-version-file: package.json
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 24
+          node-version-file: package.json
+          cache: pnpm
           registry-url: https://registry.npmjs.org
-      - run: bun install --frozen-lockfile
+      - run: pnpm install --frozen-lockfile
       - run: cd cli && npm publish --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

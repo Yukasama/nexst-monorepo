@@ -2,9 +2,9 @@ import { randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
 import { cp, mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { Credentials } from "./credentials.js";
-import { FEATURE_NAMES, FEATURES, type FeatureName } from "./features.js";
-import { applyMarkers, type Features, hasMarkers } from "./markers.js";
+import type { Credentials } from "./credentials.ts";
+import { FEATURE_NAMES, FEATURES, type FeatureName } from "./features.ts";
+import { applyMarkers, type Features, hasMarkers } from "./markers.ts";
 
 export type GenerateOptions = {
   /** Written into the dev `.env` files; see credentials.ts. */
@@ -93,8 +93,8 @@ export async function generate(options: GenerateOptions): Promise<void> {
   const r2AccountId = options.credentials?.r2AccountId;
   const allOn: Features = Object.fromEntries(FEATURE_NAMES.map((feature) => [feature, true]));
   for (const file of await walk(options.targetDir)) {
-    if (BINARY.test(file) || path.basename(file) === "bun.lock") {
-      if (path.basename(file) === "bun.lock") {
+    if (BINARY.test(file) || path.basename(file) === "pnpm-lock.yaml") {
+      if (path.basename(file) === "pnpm-lock.yaml") {
         await writeFile(file, replaceTokens(await readFile(file, "utf8"), options));
       }
       continue;
@@ -147,8 +147,8 @@ function deleteKey(object: Record<string, unknown>, [head, ...rest]: string[]): 
 }
 
 /**
- * Turns every `.env.example` into the git-ignored file bun (root: docker compose)
- * loads in dev, with a fresh auth secret and the credentials entered at init.
+ * Turns every `.env.example` into the git-ignored file the dev scripts (root: docker
+ * compose) load, with a fresh auth secret and the credentials entered at init.
  */
 async function writeEnvFiles(options: GenerateOptions): Promise<void> {
   const targets: Record<string, string> = {

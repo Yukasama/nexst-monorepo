@@ -1,13 +1,13 @@
 {
   "name": "create-nexst-monorepo",
   "version": "0.1.0",
-  "description": "Scaffold a Next.js + NestJS monorepo with bun, turbo, oxlint, vitest, Prisma, Docker, kustomize and CI",
+  "description": "Scaffold a Next.js + NestJS monorepo with pnpm, turbo, oxlint, vitest, Prisma, Docker, kustomize and CI",
   "keywords": [
-    "bun",
     "create",
     "monorepo",
     "nestjs",
     "nextjs",
+    "pnpm",
     "template"
   ],
   "license": "MIT",
@@ -20,18 +20,20 @@
   ],
   "type": "module",
   "scripts": {
-    "build": "bun build src/index.ts --target=node --outfile dist/index.js",
-    "prepack": "bun run build && bun scripts/pack-template.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "pnpm run build && node scripts/pack-template.ts",
     "postpack": "rm -rf template",
     "lint": "oxlint",
     "lint:ts": "tsc --noEmit",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "test": "vitest run",
-    "test:matrix": "bun scripts/verify-matrix.ts"
+    "test:matrix": "node scripts/verify-matrix.ts"
+  },
+  "dependencies": {
+    "@clack/prompts": "^1.8.1"
   },
   "devDependencies": {
-    "@clack/prompts": "^1.8.1",
     "@types/node": "^26.6.3",
     "oxfmt": "^0.70.0",
     "oxlint": "^1.85.0",

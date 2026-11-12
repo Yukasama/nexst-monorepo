@@ -6,7 +6,7 @@ import { PrismaClient } from "#src/generated/prisma/client.js";
 
 /**
  * Standalone better-auth instance used **only** by the better-auth CLI
- * (`bun run auth:generate`) to derive the database schema.
+ * (`pnpm run auth:generate`) to derive the database schema.
  *
  * The CLI cannot construct the NestJS PrismaService (it needs the DI container),
  * so it gets a bare client here. `generate` only inspects the config and never

@@ -44,8 +44,8 @@ jobs:
           filters: |
             shared: &shared
               - 'package.json'
-              - 'bun.lock'
-              - 'bunfig.toml'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
               - 'turbo.json'
               - '.dockerignore'
               - 'Dockerfile.base'

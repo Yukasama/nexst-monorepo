@@ -3,8 +3,8 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { CREDENTIALS, type Credentials, validateCredential } from "../src/credentials.js";
-import { generate, replaceTokens } from "../src/generate.js";
+import { CREDENTIALS, type Credentials, validateCredential } from "../src/credentials.ts";
+import { generate, replaceTokens } from "../src/generate.ts";
 
 const templateDir = path.resolve(import.meta.dirname, "../../template");
 let root: string | undefined;

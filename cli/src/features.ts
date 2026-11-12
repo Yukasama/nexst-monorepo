@@ -4,7 +4,7 @@
  * whole files/directories, package.json entries and JSON message keys.
  *
  * Keep it in sync when template code for a feature is added or moved —
- * `bun run test` in cli/ generates every combination and typechecks it.
+ * `pnpm run test:matrix` in cli/ generates every combination and typechecks it.
  */
 
 export const FEATURE_NAMES = ["auth", "r2", "ui", "worker"] as const;

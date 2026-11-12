@@ -3,15 +3,15 @@
  * project's own checks (install, prisma generate, typecheck, lint, format,
  * knip, unit tests). Slow; run before releasing a template change.
  *
- *   bun scripts/verify-matrix.ts            # all 16 combinations
- *   bun scripts/verify-matrix.ts auth,r2    # just one (comma list of enabled features)
+ *   node scripts/verify-matrix.ts            # all 16 combinations
+ *   node scripts/verify-matrix.ts auth,r2    # just one (comma list of enabled features)
  */
 import { spawnSync } from "node:child_process";
 import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { FEATURE_NAMES, type FeatureName } from "../src/features.js";
-import { generate } from "../src/generate.js";
+import { FEATURE_NAMES, type FeatureName } from "../src/features.ts";
+import { generate } from "../src/generate.ts";
 
 const templateDir = path.resolve(import.meta.dirname, "../../template");
 
@@ -59,16 +59,16 @@ for (const features of combinations()) {
   });
 
   const ok = [
-    "bun install",
-    "cd apps/api && bunx --bun prisma generate",
-    "bun run fmt",
-    "bunx turbo run lint:ts --continue",
-    "bunx turbo run lint fmt:check --continue",
-    "bunx turbo run unused --continue",
-    "cd apps/api && bun run test:unit && bun run lint:error-codes",
-    "cd apps/web && bunx vitest run --project unit",
-    ...(features.worker ? ["cd apps/worker && bun run test:unit"] : []),
-    "! grep -rIn --exclude-dir=node_modules --exclude=bun.lock -E '@(if|endif)\\b|nexst' . | grep -v create-nexst-monorepo",
+    "pnpm install --no-frozen-lockfile",
+    "cd apps/api && pnpm exec prisma generate",
+    "pnpm run fmt",
+    "pnpm turbo run lint:ts --continue",
+    "pnpm turbo run lint fmt:check --continue",
+    "pnpm turbo run unused --continue",
+    "cd apps/api && pnpm run test:unit && pnpm run lint:error-codes",
+    "cd apps/web && pnpm exec vitest run --project unit",
+    ...(features.worker ? ["cd apps/worker && pnpm run test:unit"] : []),
+    "! grep -rIn --exclude-dir=node_modules --exclude=pnpm-lock.yaml -E '@(if|endif)\\b|nexst' . | grep -v create-nexst-monorepo",
   ].every((command) => step(targetDir, command));
 
   if (ok) await rm(root, { force: true, recursive: true });

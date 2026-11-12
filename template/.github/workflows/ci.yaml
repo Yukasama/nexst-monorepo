@@ -37,8 +37,8 @@ jobs:
           filters: |
             shared: &shared
               - 'package.json'
-              - 'bun.lock'
-              - 'bunfig.toml'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
               - 'turbo.json'
               - 'packages/**'
             web:
@@ -58,11 +58,13 @@ jobs:
     continue-on-error: true
     steps:
       - uses: actions/checkout@v6
-      - uses: oven-sh/setup-bun@v2
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
-          bun-version-file: package.json
-      - run: bun install --frozen-lockfile --ignore-scripts
-      - run: bun outdated -r
+          node-version-file: package.json
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm outdated -r
 
   # ---------------------------------------------------------------- web ----
   web:
@@ -72,10 +74,12 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
-      - uses: oven-sh/setup-bun@v2
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
-          bun-version-file: package.json
-      - run: bun install --frozen-lockfile --ignore-scripts
+          node-version-file: package.json
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
 
       - uses: actions/cache@v4
         with:
@@ -84,28 +88,28 @@ jobs:
           restore-keys: turbo-web-
 
       - name: Typecheck
-        run: bunx turbo run lint:ts --filter=@nexst/web
+        run: pnpm turbo run lint:ts --filter=@nexst/web
 
       - name: Lint
-        run: bunx turbo run lint fmt:check --filter=@nexst/web
+        run: pnpm turbo run lint fmt:check --filter=@nexst/web
 
       - name: Build
-        run: bunx turbo run build --filter=@nexst/web
+        run: pnpm turbo run build --filter=@nexst/web
 
       - name: Cache Playwright browsers
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-${{ hashFiles('bun.lock') }}
+          key: ${{ runner.os }}-playwright-${{ hashFiles('pnpm-lock.yaml') }}
 
       - name: Install Playwright browsers
-        run: cd apps/web && bunx playwright install --with-deps chromium
+        run: cd apps/web && pnpm exec playwright install --with-deps chromium
 
       - name: Vitest (unit + Storybook interaction/a11y)
-        run: cd apps/web && bun run test:unit
+        run: cd apps/web && pnpm run test:unit
 
       - name: Playwright
-        run: cd apps/web && bun run test
+        run: cd apps/web && pnpm run test
 
       - name: Upload Playwright report
         if: failure()
@@ -122,10 +126,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: oven-sh/setup-bun@v2
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
-          bun-version-file: package.json
-      - run: bun install --frozen-lockfile --ignore-scripts
+          node-version-file: package.json
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
 
       - uses: actions/cache@v4
         with:
@@ -134,19 +140,19 @@ jobs:
           restore-keys: turbo-api-
 
       - name: Generate Prisma client
-        run: cd apps/api && bunx --bun prisma generate
+        run: cd apps/api && pnpm exec prisma generate
 
       - name: Typecheck
-        run: bunx turbo run lint:ts --filter=@nexst/api
+        run: pnpm turbo run lint:ts --filter=@nexst/api
 
       - name: Lint
-        run: bunx turbo run lint fmt:check --filter=@nexst/api
+        run: pnpm turbo run lint fmt:check --filter=@nexst/api
 
       - name: Codes-only error responses
-        run: cd apps/api && bun run lint:error-codes
+        run: cd apps/api && pnpm run lint:error-codes
 
       - name: Unit tests
-        run: cd apps/api && bun run test:cov
+        run: cd apps/api && pnpm run test:cov
 
       - uses: actions/upload-artifact@v4
         with:
@@ -195,21 +201,23 @@ jobs:
       # @endif
     steps:
       - uses: actions/checkout@v6
-      - uses: oven-sh/setup-bun@v2
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
-          bun-version-file: package.json
-      - run: bun install --frozen-lockfile --ignore-scripts
+          node-version-file: package.json
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
 
       - name: Prepare database
         run: |
           cd apps/api
-          bunx --bun prisma generate
-          bunx --bun prisma migrate deploy
+          pnpm exec prisma generate
+          pnpm exec prisma migrate deploy
 
       - name: Start API
         run: |
           cd apps/api
-          PRISMA_AUTO_MIGRATE=false bun src/main.ts > api.log 2>&1 &
+          PRISMA_AUTO_MIGRATE=false node --import @oxc-node/core/register src/main.ts > api.log 2>&1 &
           for i in $(seq 1 30); do
             curl -sf http://localhost:3001/health && exit 0
             sleep 2
@@ -218,7 +226,7 @@ jobs:
           exit 1
 
       - name: E2E tests
-        run: cd apps/api && bun run test:e2e
+        run: cd apps/api && pnpm run test:e2e
 
       - name: API log
         if: failure()
@@ -232,10 +240,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: oven-sh/setup-bun@v2
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
-          bun-version-file: package.json
-      - run: bun install --frozen-lockfile --ignore-scripts
+          node-version-file: package.json
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
 
       - uses: actions/cache@v4
         with:
@@ -244,13 +254,13 @@ jobs:
           restore-keys: turbo-worker-
 
       - name: Typecheck
-        run: bunx turbo run lint:ts --filter=@nexst/worker --filter=@nexst/queues
+        run: pnpm turbo run lint:ts --filter=@nexst/worker --filter=@nexst/queues
 
       - name: Lint
-        run: bunx turbo run lint fmt:check --filter=@nexst/worker --filter=@nexst/queues
+        run: pnpm turbo run lint fmt:check --filter=@nexst/worker --filter=@nexst/queues
 
       - name: Unit tests
-        run: cd apps/worker && bun run test:unit
+        run: cd apps/worker && pnpm run test:unit
   # @endif
 
   # -------------------------------------------------------------- sonar ----

@@ -46,7 +46,7 @@ spec:
           readinessProbe:
             exec:
               command: &redis-ping
-                - bun
+                - node
                 - -e
                 - "new (require('ioredis').default)({host:process.env.REDIS_HOST,port:Number(process.env.REDIS_PORT)}).ping().then(()=>process.exit(0),()=>process.exit(1))"
             initialDelaySeconds: 10

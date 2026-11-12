@@ -21,9 +21,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
   guards the inline-script hashes.
 - API calls: `@/lib/graphql-client` (browser, cookies included) or
   `@/lib/graphql-server` (server components, forward the cookie). Type documents with
-  `graphql()` from `@/generated/gql` after `bun run codegen` (API must be running);
+  `graphql()` from `@/generated/gql` after `pnpm run codegen` (API must be running);
   never hand-type `TypedDocumentNode`s.
 - Server-only env in `src/env.ts` (`@t3-oss/env-nextjs`); `NEXT_PUBLIC_*` are baked in
   at build time (Docker build args).
-- Tests: `bun run test:unit` (Vitest unit + Storybook stories incl. axe a11y),
-  `bun run test` (Playwright against `next start`).
+- Tests: `pnpm run test:unit` (Vitest unit + Storybook stories incl. axe a11y),
+  `pnpm run test` (Playwright against `next start`).

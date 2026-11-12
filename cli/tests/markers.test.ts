@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyMarkers, evaluate } from "../src/markers.js";
+import { applyMarkers, evaluate } from "../src/markers.ts";
 
 const allOn = { auth: true, worker: true };
 const apply = (text: string, features: Record<string, boolean>) =>

@@ -21,7 +21,7 @@ type SerializedSession = Omit<Session, "createdAt" | "expiresAt" | "updatedAt"> 
  * Resolves the session behind a `Cookie` header against the API.
  *
  * Only the cookie is forwarded on purpose: passing the incoming request's headers
- * through would include its `Host`, which Bun's fetch sends as-is and thereby
+ * through would include its `Host`, which server-side fetch sends as-is and thereby
  * routes the call to the web host instead of the API.
  */
 export async function fetchSession(cookie: null | string | undefined): Promise<SessionResponse> {
