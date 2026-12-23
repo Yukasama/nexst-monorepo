@@ -31,14 +31,14 @@
     "test:matrix": "node scripts/verify-matrix.ts"
   },
   "dependencies": {
-    "@clack/prompts": "^1.8.1"
+    "@clack/prompts": "^1.9.0"
   },
   "devDependencies": {
-    "@types/node": "^26.6.3",
-    "oxfmt": "^0.70.0",
-    "oxlint": "^1.85.0",
-    "typescript": "^7.0.2",
-    "vitest": "^5.0.2"
+    "@types/node": "^26.6.12",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=22.4"
