@@ -8,13 +8,7 @@ interface KnipConfigOverrides {
 
 const defaults = {
   ignoreBinaries: ["knip", "oxfmt", "oxlint", "tsc", "vitest"],
-  ignoreDependencies: [
-    "oxfmt",
-    "oxlint",
-    "vitest",
-    "@vitest/coverage-v8",
-    "pino-pretty",
-  ],
+  ignoreDependencies: ["oxfmt", "oxlint", "vitest", "@vitest/coverage-v8", "pino-pretty"],
   oxfmt: true as const,
   oxlint: true as const,
   project: ["src/**/*.{js,ts,tsx}", "tests/**/*.{js,ts,tsx}"],

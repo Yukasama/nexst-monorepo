@@ -3,7 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { EXAMPLE_QUEUE } from "@nexst/queues";
 import type { ExampleJob, ExampleJobResult } from "@nexst/queues";
 import { Queue } from "bullmq";
-import { ContextLogger } from "#src/logging/context-logger.js";
+import { ContextLogger } from "#src/core/logging/context-logger.js";
 
 /**
  * Enqueues jobs for apps/worker. Replace the example payload with real work.

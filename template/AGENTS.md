@@ -10,12 +10,17 @@ pnpm workspace: one lockfile (`pnpm-lock.yaml`), one CI (root
   contracts in `packages/queues`.
 <!-- @endif -->
 - **packages/lint**, **packages/tsconfig** — shared oxlint/oxfmt/knip and TS configs.
+  Own lint rules (`local/*`) live in `packages/lint/plugin`, one file and one test per
+  rule: put a convention a linter can check there instead of in an `AGENTS.md`.
 
 ## Local dev
 
 `pnpm dev` starts the infra from `compose.yaml` and runs all apps in watch mode.
-The backend apps have no build step; Node runs `src/*.ts` directly through the
+The backend apps have no build step: the api runs `src/*.ts` through the
 `@oxc-node/core/register` loader (decorators need it), also in production.
+<!-- @if worker -->
+worker and `packages/queues` run as plain `node *.ts`.
+<!-- @endif -->
 Secrets live in each app's `.env`/`.env.development` (see `.env.example`); the dev
 scripts load them via `--env-file-if-exists`, `prisma.config.ts` loads its own. The
 root `.env` holds the Postgres password for `compose.yaml`.
@@ -41,4 +46,4 @@ optional peers cut via `overrides` in `pnpm-workspace.yaml`, prisma only in the
   Visible web UI changes also need Playwright (`pnpm run test`) and browser verification;
   api changes to external interfaces, DB or auth need the affected E2E tests.
 - Touch `pnpm-lock.yaml` only with an intentional dependency change. Fix root causes; new
-  lint-disable comments need a narrow, documented reason.
+  lint-disable comments need a narrow reason (`-- why`, enforced by `local/disable-needs-reason`).

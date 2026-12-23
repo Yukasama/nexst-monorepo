@@ -1,6 +1,6 @@
 import type { Worker } from "bullmq";
 import type { Redis } from "ioredis";
-import { logger } from "#src/lib/logger.js";
+import { logger } from "#src/lib/logger.ts";
 
 type ClosableWorker = Pick<Worker, "close">;
 type QuitableRedis = Pick<Redis, "quit">;

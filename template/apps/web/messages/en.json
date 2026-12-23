@@ -6,7 +6,8 @@
       "close": "Close",
       "scrollUp": "Scroll up",
       "scrollDown": "Scroll down",
-      "clearSearch": "Clear search"
+      "clearSearch": "Clear search",
+      "digit": "Digit {number}"
     },
     "cancel": "Cancel"
   },

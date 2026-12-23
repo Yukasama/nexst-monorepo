@@ -3,16 +3,17 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Alert } from "@/components/alert/alert";
 import { Button } from "@/components/button/button";
 import { Input } from "@/components/input/input";
 import { useRouter } from "@/i18n/navigation";
-import { authClient, type AuthError, isGoogleEnabled } from "@/lib/auth-client";
+import { authClient, type AuthError, isGoogleEnabled } from "@/lib/auth/auth-client";
 import { AuthDivider } from "./auth-divider";
 import { GoogleAuthButton } from "./google-auth-button";
-import { authFallbackMessage } from "./lib/auth-error";
+import { authErrorMessage } from "./lib/auth-error";
+import { getReturnTo } from "./lib/return-to";
 import { createSignUpSchema, type SignUpProps } from "./lib/validator";
 
 export function SignUpForm() {
@@ -20,40 +21,41 @@ export function SignUpForm() {
   const t = useTranslations("Auth.SignUp");
   const tErrors = useTranslations("Auth.Errors");
   const tAll = useTranslations();
-  const schema = useMemo(() => createSignUpSchema(tAll), [tAll]);
-  const [googleError, setGoogleError] = useState<AuthError | null>(null);
+  const schema = createSignUpSchema(tAll);
+  /** The latest attempt's failure, whichever method it used. */
+  const [error, setError] = useState<AuthError | null>(null);
 
   const { formState, handleSubmit, register, setValue } = useForm<SignUpProps>({
     defaultValues: { confirmPassword: "", email: "", name: "", password: "" },
     resolver: zodResolver(schema),
   });
 
-  const { error, isPending, mutate } = useMutation<void, AuthError, SignUpProps>({
+  const { isPending, mutate } = useMutation<void, AuthError, SignUpProps>({
     mutationFn: async ({ email, name, password }) => {
-      const { error } = await authClient.signUp.email({ email, name, password });
+      const { error } = await authClient.signUp.email({
+        // Where the link in the verification mail leads.
+        callbackURL: getReturnTo(),
+        email,
+        name,
+        password,
+      });
       if (error) throw error;
     },
-    onError: () => {
+    onError: (error) => {
+      setError(error);
       setValue("password", "");
       setValue("confirmPassword", "");
     },
+    onMutate: () => setError(null),
     onSuccess: () => {
       router.push("/verify");
       router.refresh();
     },
   });
 
-  const errorMessage = error
-    ? error.code === "USER_ALREADY_EXISTS" || error.code === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL"
-      ? tErrors("emailAlreadyExists")
-      : authFallbackMessage(error, tErrors)
-    : googleError
-      ? authFallbackMessage(googleError, tErrors)
-      : null;
-
   return (
     <div className="w-full">
-      {errorMessage ? <Alert message={errorMessage} variant="error" /> : null}
+      {error ? <Alert message={authErrorMessage(error, tErrors)} variant="error" /> : null}
       <form
         className="space-y-3.5"
         data-testid="sign-up-form"
@@ -99,7 +101,7 @@ export function SignUpForm() {
       {isGoogleEnabled ? (
         <>
           <AuthDivider />
-          <GoogleAuthButton disabled={isPending} onError={setGoogleError} />
+          <GoogleAuthButton disabled={isPending} onError={setError} />
         </>
       ) : null}
     </div>

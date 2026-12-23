@@ -5,9 +5,19 @@
   "exports": {
     "./knip": "./knip.ts",
     "./oxfmt": "./oxfmt.ts",
-    "./oxlint": "./oxlint.ts"
+    "./oxlint": "./oxlint.ts",
+    "./plugin": "./plugin/index.ts"
+  },
+  "scripts": {
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "lint:ts": "tsc --noEmit",
+    "test:unit": "vitest run"
   },
   "devDependencies": {
+    "@types/node": "^26.6.3",
     "oxlint": "^1.85.0"
   }
 }

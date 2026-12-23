@@ -7,10 +7,11 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "oxlint",
+    "lint": "oxlint && pnpm run lint:graphql",
     "lint:fix": "oxlint --fix",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
+    "lint:graphql": "node ../../packages/lint/graphql-unused-fields.ts .",
     "lint:ts": "tsc --noEmit",
     "unused": "knip --no-config-hints",
     "storybook": "storybook dev -p 6006",
@@ -19,7 +20,7 @@
     "test": "playwright test",
     "test:ui": "playwright test --ui",
     "test:report": "playwright show-report",
-    "codegen": "graphql-codegen -c src/lib/codegen.ts"
+    "codegen": "graphql-codegen"
   },
   "dependencies": {
     "@better-auth/passkey": "^1.7.6",
@@ -70,6 +71,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitest/browser": "^5.0.2",
     "@vitest/browser-playwright": "^5.0.2",
+    "babel-plugin-react-compiler": "^1.0.0",
     "eslint-plugin-storybook": "^10.6.0",
     "playwright": "^1.63.0",
     "postcss": "^8.5.28",

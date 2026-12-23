@@ -1,0 +1,9 @@
+{
+  "extends": "@nexst/tsconfig/node.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "types": ["node"]
+  },
+  "include": ["*.ts", "plugin/**/*.ts"]
+}

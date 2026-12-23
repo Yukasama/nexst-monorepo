@@ -30,6 +30,7 @@ const nextConfig: NextConfig = {
     },
   ],
   output: "standalone",
+  reactCompiler: true,
   typescript: {
     tsconfigPath: isProductionBuild ? "tsconfig.build.json" : "tsconfig.json",
   },

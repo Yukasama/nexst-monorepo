@@ -26,7 +26,6 @@ ENV NODE_ENV=production
 
 COPY --from=deps --chown=node:node /app/node_modules ./node_modules
 COPY --from=deps --chown=node:node /app/apps/worker/node_modules ./apps/worker/node_modules
-COPY --from=pruner --chown=node:node /app/out/full/packages/tsconfig ./packages/tsconfig
 COPY --from=pruner --chown=node:node /app/out/full/packages/queues ./packages/queues
 COPY --from=pruner --chown=node:node /app/out/full/apps/worker ./apps/worker
 
@@ -35,4 +34,4 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=15s --retries=3 \
 
 STOPSIGNAL SIGTERM
 WORKDIR /app/apps/worker
-CMD ["node", "--import", "@oxc-node/core/register", "src/main.ts"]
+CMD ["node", "src/main.ts"]

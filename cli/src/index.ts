@@ -2,15 +2,9 @@
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { parseArgs, styleText } from "node:util";
 import * as p from "@clack/prompts";
-import {
-  CREDENTIALS,
-  type CredentialSpec,
-  type Credentials,
-  validateCredential,
-} from "./credentials.ts";
+import { CREDENTIALS, type Credentials, validateCredential } from "./credentials.ts";
 import { FEATURE_NAMES, FEATURES, type FeatureName } from "./features.ts";
 import { generate, NAME_PATTERN } from "./generate.ts";
 
@@ -42,8 +36,12 @@ the git-ignored .env files:
   --r2-secret-access-key <key>    R2 secret access key         (with --r2)
 `;
 
+const DEFAULT_DOMAIN = "example.com";
+const DEFAULT_OWNER = "your-org";
+
+const here = import.meta.dirname;
+
 function resolveTemplateDir(): string {
-  const here = path.dirname(fileURLToPath(import.meta.url));
   // Published package: <pkg>/dist/index.js + <pkg>/template. Repo checkout: cli/src|dist + ../template.
   const candidates = [path.resolve(here, "../template"), path.resolve(here, "../../template")];
   const found = candidates.find((dir) => existsSync(path.join(dir, "turbo.json")));
@@ -63,11 +61,10 @@ const BANNER_COLORS = ["cyan", "cyan", "blue", "blue", "magenta"] as const;
 function printBanner(version: string): void {
   const lines = BANNER.map((line, index) => styleText(["bold", BANNER_COLORS[index]], line));
   console.log(`\n${lines.join("\n")}\n`);
-  console.log(styleText("dim", `  Next.js + NestJS monorepo · v${version}\n`));
+  console.log(styleText("dim", `  Next.js + NestJS monorepo, v${version}\n`));
 }
 
 function readVersion(): string {
-  const here = path.dirname(fileURLToPath(import.meta.url));
   const pkg = JSON.parse(readFileSync(path.resolve(here, "../package.json"), "utf8")) as {
     version: string;
   };
@@ -109,130 +106,188 @@ async function step(title: string, done: string, commands: Command[]): Promise<b
   return true;
 }
 
-function cancelled(): never {
-  p.cancel("Cancelled.");
-  process.exit(1);
+const OPTIONS = {
+  auth: { type: "boolean" },
+  "db-password": { type: "string" },
+  domain: { type: "string" },
+  git: { default: true, type: "boolean" },
+  "google-client-id": { type: "string" },
+  "google-client-secret": { type: "string" },
+  help: { short: "h", type: "boolean" },
+  install: { default: true, type: "boolean" },
+  owner: { type: "string" },
+  r2: { type: "boolean" },
+  "r2-access-key-id": { type: "string" },
+  "r2-account-id": { type: "string" },
+  "r2-secret-access-key": { type: "string" },
+  ui: { type: "boolean" },
+  worker: { type: "boolean" },
+  yes: { short: "y", type: "boolean" },
+} as const;
+
+function parseCli() {
+  return parseArgs({ allowNegative: true, allowPositionals: true, options: OPTIONS });
 }
 
-async function main(): Promise<void> {
-  const { positionals, values } = parseArgs({
-    allowNegative: true,
-    allowPositionals: true,
-    options: {
-      auth: { type: "boolean" },
-      "db-password": { type: "string" },
-      domain: { type: "string" },
-      git: { default: true, type: "boolean" },
-      "google-client-id": { type: "string" },
-      "google-client-secret": { type: "string" },
-      help: { short: "h", type: "boolean" },
-      install: { default: true, type: "boolean" },
-      owner: { type: "string" },
-      r2: { type: "boolean" },
-      "r2-access-key-id": { type: "string" },
-      "r2-account-id": { type: "string" },
-      "r2-secret-access-key": { type: "string" },
-      ui: { type: "boolean" },
-      worker: { type: "boolean" },
-      yes: { short: "y", type: "boolean" },
-    },
-  });
+type Flags = ReturnType<typeof parseCli>["values"];
 
-  if (values.help) {
-    console.log(HELP);
-    return;
+/** The answer to a prompt; ends the process when the user cancelled it. */
+async function ask<T>(prompt: Promise<T>): Promise<Exclude<T, symbol>> {
+  const answer = await prompt;
+  if (p.isCancel(answer)) {
+    p.cancel("Cancelled.");
+    process.exit(1);
   }
+  return answer as Exclude<T, symbol>;
+}
 
-  const interactive = !values.yes && process.stdin.isTTY;
-  printBanner(readVersion());
-  p.intro(styleText(["bgCyan", "black"], " create-nexst-monorepo "));
-
-  let directory = positionals[0];
-  if (!directory) {
-    if (!interactive)
-      throw new Error("Pass a project directory, e.g. `create-nexst-monorepo my-app`");
-    const answer = await p.text({
+function askName(): Promise<string> {
+  return ask(
+    p.text({
       message: "Project name",
       placeholder: "my-app",
       validate: (value) =>
         value && NAME_PATTERN.test(value) ? undefined : "Lowercase letters, digits and dashes",
-    });
-    if (p.isCancel(answer)) cancelled();
-    directory = answer;
+    }),
+  );
+}
+
+/** Features given as flags are settled; the rest is asked for, or on by default. */
+async function resolveFeatures(
+  flags: Flags,
+  interactive: boolean,
+): Promise<Record<FeatureName, boolean>> {
+  const unanswered = FEATURE_NAMES.filter((feature) => flags[feature] === undefined);
+  const picked =
+    interactive && unanswered.length > 0
+      ? await ask(
+          p.multiselect({
+            initialValues: unanswered,
+            message: "Optional features (space to toggle)",
+            options: unanswered.map((feature) => ({
+              hint: FEATURES[feature].description,
+              label: FEATURES[feature].label,
+              value: feature,
+            })),
+            required: false,
+          }),
+        )
+      : unanswered;
+  return Object.fromEntries(
+    FEATURE_NAMES.map((feature) => [feature, flags[feature] ?? picked.includes(feature)]),
+  ) as Record<FeatureName, boolean>;
+}
+
+/** Validates the credentials given as flags and asks for the missing ones. */
+async function resolveCredentials(
+  flags: Flags,
+  features: Record<FeatureName, boolean>,
+  interactive: boolean,
+): Promise<Credentials> {
+  const needed = CREDENTIALS.filter((spec) => !("feature" in spec) || features[spec.feature]);
+  const missing = needed.filter((spec) => flags[spec.flag] === undefined);
+  if (missing.length > 0) {
+    if (!interactive) {
+      const names = missing.map((spec) => `--${spec.flag}`).join(", ");
+      throw new Error(`Missing ${names} (pass them as flags or run without -y)`);
+    }
+    p.log.info("Secrets are only written to the git-ignored .env files.");
   }
 
-  const targetDir = path.resolve(directory);
+  const credentials: Credentials = {};
+  for (const spec of needed) {
+    const flag = flags[spec.flag];
+    if (flag === undefined) {
+      const prompt = "masked" in spec ? p.password : p.text;
+      credentials[spec.name] = await ask(
+        prompt({ message: spec.label, validate: (input) => validateCredential(spec, input) }),
+      );
+      continue;
+    }
+    const error = validateCredential(spec, flag);
+    if (error) throw new Error(`--${spec.flag}: ${error}`);
+    credentials[spec.name] = flag;
+  }
+  return credentials;
+}
+
+async function install(targetDir: string): Promise<boolean> {
+  const installed =
+    (await step("Installing dependencies", "Installed dependencies", [
+      // The template lockfile still lists the stripped features; CI=true would freeze it.
+      ["pnpm", ["install", "--no-frozen-lockfile"], targetDir],
+    ])) &&
+    (await step("Generating Prisma client", "Generated Prisma client", [
+      ["pnpm", ["exec", "prisma", "generate"], path.join(targetDir, "apps/api")],
+    ])) &&
+    (await step("Formatting", "Formatted", [["pnpm", ["run", "fmt"], targetDir]]));
+  if (!installed)
+    p.log.warn("Setup did not finish; run `pnpm install` and `pnpm run fmt` yourself.");
+  return installed;
+}
+
+async function initGit(targetDir: string): Promise<void> {
+  const ok = await step("Initializing git repository", "Initialized git repository", [
+    ["git", ["init", "-q", "-b", "main"], targetDir],
+    ["git", ["add", "-A"], targetDir],
+    ["git", ["commit", "-q", "-m", "chore: scaffold with create-nexst-monorepo"], targetDir],
+  ]);
+  if (!ok) p.log.warn("Git setup skipped (git missing or no identity configured).");
+}
+
+function printSummary(
+  relativeDir: string,
+  features: Record<FeatureName, boolean>,
+  installed: boolean,
+): void {
+  const featureLines = FEATURE_NAMES.map((feature) =>
+    features[feature]
+      ? `${styleText("green", "✔")} ${FEATURES[feature].label}`
+      : styleText("dim", `✖ ${FEATURES[feature].label}`),
+  );
+  p.note(featureLines.join("\n"), "Features");
+
+  const commands = [
+    `cd ${relativeDir}`,
+    ...(installed ? [] : ["pnpm install", "(cd apps/api && pnpm run db:generate)"]),
+    "pnpm dev",
+  ];
+  p.note(commands.map((line) => styleText("cyan", line)).join("\n"), "Next steps");
+  p.outro(`${styleText(["bold", "magenta"], "Happy building!")} 🚀`);
+}
+
+async function main(): Promise<void> {
+  const { positionals, values: flags } = parseCli();
+  if (flags.help) {
+    console.log(HELP);
+    return;
+  }
+
+  const interactive = !flags.yes && process.stdin.isTTY;
+  printBanner(readVersion());
+  p.intro(styleText(["bgCyan", "black"], " create-nexst-monorepo "));
+
+  if (!positionals[0] && !interactive) {
+    throw new Error("Pass a project directory, e.g. `create-nexst-monorepo my-app`");
+  }
+  const targetDir = path.resolve(positionals[0] || (await askName()));
   const name = path.basename(targetDir);
   if (!NAME_PATTERN.test(name)) {
     throw new Error(`"${name}" is not a valid name (lowercase letters, digits, dashes)`);
   }
 
-  const features = {} as Record<FeatureName, boolean>;
-  const unanswered = FEATURE_NAMES.filter((feature) => values[feature] === undefined);
-  for (const feature of FEATURE_NAMES) features[feature] = values[feature] ?? true;
-
-  if (interactive && unanswered.length > 0) {
-    const picked = await p.multiselect({
-      initialValues: [...unanswered],
-      message: "Optional features (space to toggle)",
-      options: unanswered.map((feature) => ({
-        hint: FEATURES[feature].description,
-        label: FEATURES[feature].label,
-        value: feature,
-      })),
-      required: false,
-    });
-    if (p.isCancel(picked)) cancelled();
-    for (const feature of unanswered) features[feature] = picked.includes(feature);
+  const features = await resolveFeatures(flags, interactive);
+  let { domain, owner } = flags;
+  if (interactive) {
+    owner ||= await ask(
+      p.text({
+        initialValue: DEFAULT_OWNER,
+        message: "GitHub owner (images go to ghcr.io/<owner>/)",
+      }),
+    );
+    domain ||= await ask(p.text({ initialValue: DEFAULT_DOMAIN, message: "Production domain" }));
   }
-
-  let owner = values.owner;
-  if (!owner && interactive) {
-    const answer = await p.text({
-      initialValue: "your-org",
-      message: "GitHub owner (images go to ghcr.io/<owner>/)",
-    });
-    if (p.isCancel(answer)) cancelled();
-    owner = answer.toLowerCase();
-  }
-
-  let domain = values.domain;
-  if (!domain && interactive) {
-    const answer = await p.text({ initialValue: "example.com", message: "Production domain" });
-    if (p.isCancel(answer)) cancelled();
-    domain = answer;
-  }
-
-  const credentials: Credentials = {};
-  const missing: string[] = [];
-  const needed = CREDENTIALS.filter(
-    (spec: CredentialSpec) => !spec.feature || features[spec.feature],
-  );
-  if (interactive && needed.some((spec) => values[spec.flag] === undefined)) {
-    p.log.info("Secrets are only written to the git-ignored .env files.");
-  }
-  for (const spec of needed) {
-    let value = values[spec.flag];
-    if (value === undefined && interactive) {
-      const options = {
-        message: spec.label,
-        validate: (input?: string) => validateCredential(spec, input),
-      };
-      const answer = "masked" in spec ? await p.password(options) : await p.text(options);
-      if (p.isCancel(answer)) cancelled();
-      value = answer;
-    }
-    if (value === undefined) {
-      missing.push(`--${spec.flag}`);
-      continue;
-    }
-    const error = validateCredential(spec, value);
-    if (error) throw new Error(`--${spec.flag}: ${error}`);
-    credentials[spec.name] = value;
-  }
-  if (missing.length > 0) {
-    throw new Error(`Missing ${missing.join(", ")} (pass them as flags or run without -y)`);
-  }
+  const credentials = await resolveCredentials(flags, features, interactive);
 
   const relativeDir = path.relative(process.cwd(), targetDir) || ".";
   const spinner = p.spinner();
@@ -240,57 +295,19 @@ async function main(): Promise<void> {
   spinner.start(`Creating ${name}`);
   await generate({
     credentials,
-    domain: domain ?? "example.com",
+    domain: domain || DEFAULT_DOMAIN,
     features,
     name,
-    owner: owner ?? "your-org",
+    // Image names must be lowercase.
+    owner: (owner || DEFAULT_OWNER).toLowerCase(),
     targetDir,
     templateDir: resolveTemplateDir(),
   });
   spinner.stop(`Created ${relativeDir} ${elapsed(start)}`);
 
-  let installed = false;
-  if (values.install) {
-    installed =
-      (await step("Installing dependencies", "Installed dependencies", [
-        // The template lockfile still lists the stripped features; CI=true would freeze it.
-        ["pnpm", ["install", "--no-frozen-lockfile"], targetDir],
-      ])) &&
-      (await step("Generating Prisma client", "Generated Prisma client", [
-        ["pnpm", ["exec", "prisma", "generate"], path.join(targetDir, "apps/api")],
-      ])) &&
-      (await step("Formatting", "Formatted", [["pnpm", ["run", "fmt"], targetDir]]));
-    if (!installed)
-      p.log.warn("Setup did not finish; run `pnpm install` and `pnpm run fmt` yourself.");
-  }
-
-  if (values.git) {
-    const ok = await step("Initializing git repository", "Initialized git repository", [
-      ["git", ["init", "-q", "-b", "main"], targetDir],
-      ["git", ["add", "-A"], targetDir],
-      ["git", ["commit", "-q", "-m", "chore: scaffold with create-nexst-monorepo"], targetDir],
-    ]);
-    if (!ok) p.log.warn("Git setup skipped (git missing or no identity configured).");
-  }
-
-  const featureLines = FEATURE_NAMES.map((feature) =>
-    features[feature]
-      ? `${styleText("green", "✔")} ${FEATURES[feature].label}`
-      : styleText("dim", `✖ ${FEATURES[feature].label}`),
-  );
-  p.note(featureLines.join("\n"), "Features");
-  p.note(
-    [
-      `cd ${relativeDir}`,
-      ...(installed ? [] : ["pnpm install"]),
-      "(cd apps/api && pnpm exec prisma migrate deploy)",
-      "pnpm dev",
-    ]
-      .map((line) => styleText("cyan", line))
-      .join("\n"),
-    "Next steps",
-  );
-  p.outro(`${styleText(["bold", "magenta"], "Happy building!")} 🚀`);
+  const installed = flags.install && (await install(targetDir));
+  if (flags.git) await initGit(targetDir);
+  printSummary(relativeDir, features, installed);
 }
 
 main().catch((error: unknown) => {

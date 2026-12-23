@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { KeyboardEvent, Ref } from "react";
 import { useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
@@ -50,6 +51,7 @@ function InputOTP(props: InputOTPProps) {
     value,
   } = props;
 
+  const t = useTranslations("Common.a11y");
   const [focusedIndex, setFocusedIndex] = useState<null | number>(null);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
   const generatedId = useId();
@@ -59,10 +61,9 @@ function InputOTP(props: InputOTPProps) {
 
   const inputId = `${generatedId}-otp`;
 
-  const describedBy =
-    [hasError && `${inputId}-error`, hint && !hasError && `${inputId}-hint`]
-      .filter(Boolean)
-      .join(" ") || undefined;
+  const describedBy = [hasError && `${inputId}-error`, hint && !hasError && `${inputId}-hint`]
+    .filter(Boolean)
+    .join(" ");
 
   const handleChange = (index: number, digit: string) => {
     if (disabled) {
@@ -134,13 +135,12 @@ function InputOTP(props: InputOTPProps) {
           const state = getFrameState(disabled, hasError, isFocused);
 
           return (
-            // eslint-disable-next-line react/no-array-index-key
             <div className="relative" key={index}>
               <div className={cn(FRAME_BASE, FRAME_STATE[state], "overflow-hidden")}>
                 <input
-                  aria-describedby={describedBy}
+                  aria-describedby={describedBy || undefined}
                   aria-invalid={hasError}
-                  aria-label={`Digit ${index + 1}`}
+                  aria-label={t("digit", { number: index + 1 })}
                   autoComplete="one-time-code"
                   className={cn(INPUT_BASE, disabled && "cursor-not-allowed")}
                   disabled={disabled}

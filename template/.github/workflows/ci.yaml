@@ -143,13 +143,13 @@ jobs:
         run: cd apps/api && pnpm exec prisma generate
 
       - name: Typecheck
-        run: pnpm turbo run lint:ts --filter=@nexst/api
+        run: pnpm turbo run lint:ts --filter=@nexst/api --filter=@nexst/lint
 
       - name: Lint
-        run: pnpm turbo run lint fmt:check --filter=@nexst/api
+        run: pnpm turbo run lint fmt:check --filter=@nexst/api --filter=@nexst/lint
 
-      - name: Codes-only error responses
-        run: cd apps/api && pnpm run lint:error-codes
+      - name: Lint rule tests
+        run: pnpm turbo run test:unit --filter=@nexst/lint
 
       - name: Unit tests
         run: cd apps/api && pnpm run test:cov
@@ -217,7 +217,7 @@ jobs:
       - name: Start API
         run: |
           cd apps/api
-          PRISMA_AUTO_MIGRATE=false node --import @oxc-node/core/register src/main.ts > api.log 2>&1 &
+          node --import @oxc-node/core/register src/main.ts > api.log 2>&1 &
           for i in $(seq 1 30); do
             curl -sf http://localhost:3001/health && exit 0
             sleep 2

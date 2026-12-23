@@ -11,5 +11,9 @@ export const env = createEnv({
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
     NEXT_PUBLIC_GOOGLE_CLIENT_ID: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID, // @if auth
     NEXT_PUBLIC_HOST_URL: process.env.NEXT_PUBLIC_HOST_URL,
+    NODE_ENV: process.env.NODE_ENV,
+  },
+  shared: {
+    NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
   },
 });

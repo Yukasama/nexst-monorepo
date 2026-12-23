@@ -20,7 +20,7 @@ export type GenerateOptions = {
   templateDir: string;
 };
 
-/** Paths never copied from the template (build output, caches, local state). */
+/** Never copied from the template: build output, caches, and local env files with secrets. */
 const SKIP = new Set([
   ".env",
   ".env.development",
@@ -28,11 +28,17 @@ const SKIP = new Set([
   ".turbo",
   "coverage",
   "dist",
+  "generated",
   "node_modules",
   "playwright-report",
   "storybook-static",
   "test-results",
 ]);
+
+/** Whether a template path belongs in a generated project (and in the published package). */
+export function isTemplateFile(file: string): boolean {
+  return !SKIP.has(path.basename(file)) && !file.endsWith(".tsbuildinfo");
+}
 
 const BINARY = /\.(?:png|jpe?g|gif|webp|ico|woff2?|ttf|pdf|zip)$/i;
 
@@ -53,15 +59,20 @@ export function replaceTokens(
   text: string,
   options: Pick<GenerateOptions, "domain" | "name" | "owner">,
 ) {
-  const snake = options.name.replaceAll("-", "_");
-  return text
-    .replaceAll("create-nexst-monorepo", "\u0000CLI\u0000")
-    .replaceAll("nexst_", `${snake}_`)
-    .replaceAll("Nexst", toTitle(options.name))
-    .replaceAll("nexst", options.name)
-    .replaceAll("your-org", options.owner)
-    .replaceAll("example.com", options.domain)
-    .replaceAll("\u0000CLI\u0000", "create-nexst-monorepo");
+  const replacements: Record<string, string> = {
+    // The CLI's own name stays.
+    "create-nexst-monorepo": "create-nexst-monorepo",
+    "example.com": options.domain,
+    Nexst: toTitle(options.name),
+    nexst: options.name,
+    nexst_: `${options.name.replaceAll("-", "_")}_`,
+    "your-org": options.owner,
+  };
+  // One pass, so a name that itself contains a token is not replaced again.
+  return text.replace(
+    /create-nexst-monorepo|nexst_|nexst|Nexst|your-org|example\.com/g,
+    (token) => replacements[token],
+  );
 }
 
 export async function generate(options: GenerateOptions): Promise<void> {
@@ -74,7 +85,7 @@ export async function generate(options: GenerateOptions): Promise<void> {
 
   await mkdir(options.targetDir, { recursive: true });
   await cp(options.templateDir, options.targetDir, {
-    filter: (source) => !SKIP.has(path.basename(source)) && !source.endsWith(".tsbuildinfo"),
+    filter: isTemplateFile,
     recursive: true,
   });
 
@@ -93,12 +104,7 @@ export async function generate(options: GenerateOptions): Promise<void> {
   const r2AccountId = options.credentials?.r2AccountId;
   const allOn: Features = Object.fromEntries(FEATURE_NAMES.map((feature) => [feature, true]));
   for (const file of await walk(options.targetDir)) {
-    if (BINARY.test(file) || path.basename(file) === "pnpm-lock.yaml") {
-      if (path.basename(file) === "pnpm-lock.yaml") {
-        await writeFile(file, replaceTokens(await readFile(file, "utf8"), options));
-      }
-      continue;
-    }
+    if (BINARY.test(file)) continue;
     const original = await readFile(file, "utf8");
     const resolved = hasMarkers(original)
       ? applyMarkers(original, options.features, allOn, path.relative(options.targetDir, file))
@@ -188,13 +194,10 @@ async function writeEnvFiles(options: GenerateOptions): Promise<void> {
   }
 }
 
-async function walk(dir: string): Promise<string[]> {
-  const entries = await readdir(dir, { withFileTypes: true });
-  const files = await Promise.all(
-    entries.map((entry) => {
-      const full = path.join(dir, entry.name);
-      return entry.isDirectory() ? walk(full) : Promise.resolve([full]);
-    }),
-  );
-  return files.flat();
+/** Every file below `dir`. */
+export async function walk(dir: string): Promise<string[]> {
+  const entries = await readdir(dir, { recursive: true, withFileTypes: true });
+  return entries
+    .filter((entry) => !entry.isDirectory())
+    .map((entry) => path.join(entry.parentPath, entry.name));
 }

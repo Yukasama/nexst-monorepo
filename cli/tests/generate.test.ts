@@ -40,6 +40,13 @@ describe("replaceTokens", () => {
     ).toBe("@my-app/api my_app_user My App ghcr.io/acme api.my.dev");
   });
 
+  it("replaces each token once when the name contains one", () => {
+    const options = { domain: "my.dev", name: "nexst-shop", owner: "your-org" };
+    expect(replaceTokens("@nexst/api nexst_user Nexst", options)).toBe(
+      "@nexst-shop/api nexst_shop_user Nexst Shop",
+    );
+  });
+
   it("keeps the CLI's own name", () => {
     expect(replaceTokens("create-nexst-monorepo", { domain: "d", name: "x", owner: "o" })).toBe(
       "create-nexst-monorepo",
@@ -74,8 +81,8 @@ describe("generate", () => {
 
     expect(existsSync(path.join(dir, "apps/worker"))).toBe(false);
     expect(existsSync(path.join(dir, "packages/queues"))).toBe(false);
-    expect(existsSync(path.join(dir, "apps/api/src/auth"))).toBe(false);
-    expect(existsSync(path.join(dir, "apps/api/src/r2"))).toBe(false);
+    expect(existsSync(path.join(dir, "apps/api/src/core/auth"))).toBe(false);
+    expect(existsSync(path.join(dir, "apps/api/src/core/r2"))).toBe(false);
     expect(existsSync(path.join(dir, "apps/web/src/features/auth"))).toBe(false);
     expect(existsSync(path.join(dir, "apps/web/src/components/dialog"))).toBe(false);
     expect(existsSync(path.join(dir, "apps/web/src/components/button"))).toBe(true);

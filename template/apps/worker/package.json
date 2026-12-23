@@ -8,7 +8,7 @@
     "#tests/*": "./tests/*"
   },
   "scripts": {
-    "dev": "node --env-file-if-exists=.env --watch --import @oxc-node/core/register src/main.ts",
+    "dev": "node --env-file-if-exists=.env --watch src/main.ts",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "lint:ts": "tsc --noEmit",
@@ -20,8 +20,6 @@
   },
   "dependencies": {
     "@nexst/queues": "workspace:*",
-    "@nexst/tsconfig": "workspace:*",
-    "@oxc-node/core": "^1.0.1",
     "@t3-oss/env-core": "^0.13.11",
     "bullmq": "^6.3.9",
     "ioredis": "6.0.0",

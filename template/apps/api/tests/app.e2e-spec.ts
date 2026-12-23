@@ -17,19 +17,17 @@ describe("app (e2e)", () => {
   });
 
   describe("graphql", () => {
-    it("answers the public appInfo query", async () => {
-      const { data, errors } = await graphql<{ appInfo: { title: string } }>(
-        "query { appInfo { title version } }",
-      );
+    it("answers the public health query", async () => {
+      const { data, errors } = await graphql<{ health: boolean }>("query { health }");
 
       expect(errors).toBeUndefined();
-      expect(data?.appInfo.title).toBeTruthy();
+      expect(data?.health).toBe(true);
     });
 
     it("rejects malformed input with a machine-readable code", async () => {
       const { errors } = await graphql("query { doesNotExist }");
 
-      expect(errors?.[0]?.extensions?.code).toBeTruthy();
+      expect(errors?.[0]?.extensions?.code).toBe("GRAPHQL_VALIDATION_FAILED");
     });
   });
 });

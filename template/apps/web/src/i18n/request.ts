@@ -4,14 +4,10 @@ import { notFound } from "next/navigation";
 import { locale as rootLocale } from "next/root-params";
 import { routing } from "./routing";
 
-export default getRequestConfig(async ({ locale }) => {
-  if (!locale) {
-    const paramValue = await rootLocale();
-    if (hasLocale(routing.locales, paramValue)) {
-      locale = paramValue;
-    } else {
-      notFound();
-    }
+export default getRequestConfig(async ({ locale: requested }) => {
+  const locale = requested ?? (await rootLocale());
+  if (!hasLocale(routing.locales, locale)) {
+    notFound();
   }
 
   return {

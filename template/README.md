@@ -16,7 +16,7 @@ cp apps/web/.env.example apps/web/.env
 cp apps/worker/.env.example apps/worker/.env
 <!-- @endif -->
 pnpm install
-(cd apps/api && pnpm run db:generate && pnpm exec prisma migrate deploy)
+(cd apps/api && pnpm run db:generate)
 pnpm dev
 ```
 

@@ -1,6 +1,6 @@
 import { Query, Resolver } from "@nestjs/graphql";
 import { Session } from "@thallesp/nestjs-better-auth";
-import type { UserSession } from "#src/auth/types/auth.types.js";
+import type { UserSession } from "#src/core/auth/auth.types.js";
 import { UserDto } from "#src/user/dto/user.dto.js";
 
 @Resolver(() => UserDto)

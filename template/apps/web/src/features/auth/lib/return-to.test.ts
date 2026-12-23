@@ -1,8 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getReturnTo } from "./return-to";
 
-function stubLocation(search: string) {
-  vi.stubGlobal("window", { location: { search } });
+const ORIGIN = "https://example.com";
+
+function returnTo(value?: string) {
+  const search = value === undefined ? "?foo=bar" : `?returnTo=${encodeURIComponent(value)}`;
+  vi.stubGlobal("window", { location: { origin: ORIGIN, search } });
+  return getReturnTo();
 }
 
 afterEach(() => {
@@ -10,32 +14,22 @@ afterEach(() => {
 });
 
 describe("getReturnTo", () => {
-  it("returns undefined during SSR (no window)", () => {
-    expect(getReturnTo()).toBeUndefined();
+  it("resolves a path on this site, with its query", () => {
+    expect(returnTo("/settings?tab=1")).toBe(`${ORIGIN}/settings?tab=1`);
   });
 
-  it("returns a clean relative path", () => {
-    stubLocation("?returnTo=/dashboard");
-    expect(getReturnTo()).toBe("/dashboard");
+  it("defaults to the dashboard", () => {
+    expect(returnTo()).toBe(`${ORIGIN}/dashboard`);
   });
 
-  it("ignores a missing returnTo param", () => {
-    stubLocation("?foo=bar");
-    expect(getReturnTo()).toBeUndefined();
-  });
-
-  it("rejects protocol-relative URLs", () => {
-    stubLocation("?returnTo=//evil.com");
-    expect(getReturnTo()).toBeUndefined();
-  });
-
-  it("rejects backslash-smuggled URLs", () => {
-    stubLocation("?returnTo=/\\evil.com");
-    expect(getReturnTo()).toBeUndefined();
-  });
-
-  it("rejects absolute URLs", () => {
-    stubLocation("?returnTo=https://evil.com");
-    expect(getReturnTo()).toBeUndefined();
+  it.each([
+    "//evil.com",
+    "/\\evil.com",
+    "/\t/evil.com",
+    "https://evil.com",
+    "javascript:alert(1)",
+    "//",
+  ])("rejects %j", (value) => {
+    expect(returnTo(value)).toBe(`${ORIGIN}/dashboard`);
   });
 });

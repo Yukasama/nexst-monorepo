@@ -4,9 +4,9 @@ import type { ExampleJob, ExampleJobResult } from "@nexst/queues";
 import type { Job } from "bullmq";
 import { Worker } from "bullmq";
 import type { Redis } from "ioredis";
-import { env } from "#src/env.js";
-import { logger } from "#src/lib/logger.js";
-import { processExampleJob } from "#src/processors/example-processor.js";
+import { env } from "#src/env.ts";
+import { logger } from "#src/lib/logger.ts";
+import { processExampleJob } from "#src/processors/example-processor.ts";
 
 const workerConcurrency = env.WORKER_CONCURRENCY ?? Math.max(4, os.cpus().length * 2);
 

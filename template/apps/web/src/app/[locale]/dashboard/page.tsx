@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { Alert } from "@/components/alert/alert";
 import { PasskeySettings } from "@/features/auth/passkey-settings";
-import { getSession } from "@/lib/auth";
+import { getSession } from "@/lib/auth/session";
 
 /** Example protected page: the proxy redirects here only with a session. */
 export default async function DashboardPage() {

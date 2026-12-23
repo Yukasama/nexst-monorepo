@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { processExampleJob } from "#src/processors/example-processor.js";
+import { processExampleJob } from "#src/processors/example-processor.ts";
 
 describe("processExampleJob", () => {
   it("reverses the message and stamps the processing time", () => {

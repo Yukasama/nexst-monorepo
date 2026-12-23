@@ -1,6 +1,7 @@
 # worker (BullMQ)
 
-Plain Node process (no NestJS) that consumes the queues apps/api enqueues. Queue names,
+Plain Node process (no NestJS, no loader: Node strips the types, so `.ts` import paths and
+erasable syntax only) that consumes the queues apps/api enqueues. Queue names,
 payload types and Redis connection options live in `packages/queues` — change them
 there so producer and consumer stay in sync.
 

@@ -45,6 +45,8 @@ export default defineConfig({
     "import/no-duplicates": "error",
     "import/no-self-import": "error",
 
+    "local/validated-input-field": "error",
+
     "no-console": "error",
     "no-restricted-imports": [
       "error",
@@ -66,7 +68,7 @@ export default defineConfig({
               "UnprocessableEntityException",
             ],
             message:
-              "Codes-only API: throw `new AppException(ErrorCode.X, HttpStatus.Y, params?)` (see src/errors/app.exception.ts) instead of a free-text HttpException.",
+              "Codes-only API: throw `new AppException(ErrorCode.X, HttpStatus.Y, params?)` (see src/core/errors/app.exception.ts) instead of a free-text HttpException.",
             name: "@nestjs/common",
           },
         ],

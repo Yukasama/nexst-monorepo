@@ -1,4 +1,4 @@
-import base, { baseIgnorePatterns } from "@nexst/lint/oxlint";
+import base, { baseIgnorePatterns, testFiles } from "@nexst/lint/oxlint";
 import { defineConfig } from "oxlint";
 
 export default defineConfig({
@@ -10,6 +10,15 @@ export default defineConfig({
       files: ["**/config/**"],
       rules: {
         "sonarjs/no-duplicate-string": "off",
+      },
+    },
+    {
+      files: testFiles,
+      rules: {
+        "local/no-client-value-import": "off",
+        "local/no-hardcoded-ui-text": "off",
+        "local/no-implicit-locale": "off",
+        "local/no-ui-separator": "off",
       },
     },
     {
@@ -29,6 +38,14 @@ export default defineConfig({
   ],
   plugins: ["react", "nextjs", "jsx-a11y", "react-perf"],
   rules: {
+    "local/mutation-needs-error-handling": "error",
+    "local/no-click-ring": "error",
+    "local/no-client-value-import": "error",
+    "local/no-hardcoded-ui-text": "error",
+    "local/no-implicit-locale": "error",
+    "local/no-manual-memo": "error",
+    "local/no-ui-separator": "error",
+
     "typescript/no-floating-promises": "off",
     "typescript/no-unnecessary-type-assertion": "warn",
     "typescript/switch-exhaustiveness-check": "warn",

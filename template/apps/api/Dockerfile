@@ -53,8 +53,7 @@ CMD ["prisma", "migrate", "deploy"]
 # ---------------------------------------------------
 FROM dhi.io/node:${NODE_VERSION}-alpine AS runtime
 WORKDIR /app
-ENV NODE_ENV=production \
-    PRISMA_AUTO_MIGRATE=false
+ENV NODE_ENV=production
 
 COPY --from=deps --chown=node:node /app/node_modules ./node_modules
 COPY --from=deps --chown=node:node /app/apps/api/node_modules ./apps/api/node_modules

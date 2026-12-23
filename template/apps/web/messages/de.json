@@ -6,7 +6,8 @@
       "close": "Schließen",
       "scrollUp": "Nach oben scrollen",
       "scrollDown": "Nach unten scrollen",
-      "clearSearch": "Suche leeren"
+      "clearSearch": "Suche leeren",
+      "digit": "Ziffer {number}"
     },
     "cancel": "Abbrechen"
   },

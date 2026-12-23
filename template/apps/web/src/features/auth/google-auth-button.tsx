@@ -4,12 +4,13 @@ import { useMutation } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/button/button";
 import { Icons } from "@/components/icons";
-import { authClient, type AuthError, isGoogleEnabled } from "@/lib/auth-client";
+import { authClient, type AuthError, isGoogleEnabled } from "@/lib/auth/auth-client";
 import { getReturnTo } from "./lib/return-to";
 
 type Props = {
   disabled?: boolean;
-  onError: (error: AuthError) => void;
+  /** Receives the failure, or `null` when a new attempt starts. */
+  onError: (error: AuthError | null) => void;
 };
 
 /**
@@ -24,12 +25,13 @@ export function GoogleAuthButton({ disabled, onError }: Props) {
   const { isPending, mutate } = useMutation<void, AuthError>({
     mutationFn: async () => {
       const { error } = await authClient.signIn.social({
-        callbackURL: new URL(getReturnTo() ?? "/dashboard", window.location.origin).toString(),
+        callbackURL: getReturnTo(),
         provider: "google",
       });
       if (error) throw error;
     },
     onError,
+    onMutate: () => onError(null),
   });
 
   if (!isGoogleEnabled) return null;

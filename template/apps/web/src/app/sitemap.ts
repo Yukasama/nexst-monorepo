@@ -12,13 +12,12 @@ const staticPaths = [
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = env.NEXT_PUBLIC_HOST_URL.replace(/\/$/, "");
   const lastModified = new Date();
 
   return routing.locales.flatMap((locale) =>
     staticPaths.map((path) => ({
       lastModified,
-      url: `${base}/${locale}${path}`,
+      url: new URL(`/${locale}${path}`, env.NEXT_PUBLIC_HOST_URL).href,
     })),
   );
 }

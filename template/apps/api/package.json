@@ -8,13 +8,12 @@
     "#tests/*": "./tests/*"
   },
   "scripts": {
-    "dev": "node --env-file-if-exists=.env.development --watch --import @oxc-node/core/register src/main.ts",
+    "dev": "prisma migrate deploy && node --env-file-if-exists=.env.development --watch --import @oxc-node/core/register src/main.ts",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "lint:ts": "tsc --noEmit",
-    "lint:error-codes": "! grep -rnE \"new (BadRequestException|NotFoundException|ConflictException|ForbiddenException|UnauthorizedException|UnprocessableEntityException|InternalServerErrorException|ServiceUnavailableException)\\(\" src --include=\"*.ts\" --exclude=\"*.spec.ts\" --exclude-dir=generated",
     "unused": "knip --no-config-hints",
     "auth:generate": "better-auth generate --config scripts/auth.cli.ts -y",
     "db:generate": "prisma generate",
@@ -27,12 +26,10 @@
   },
   "dependencies": {
     "@apollo/server": "^5.5.1",
-    "@apollo/utils.keyvaluecache": "^4.0.0",
     "@as-integrations/fastify": "^3.1.0",
     "@aws-sdk/client-s3": "^3.1141.0",
     "@aws-sdk/s3-request-presigner": "^3.1141.0",
     "@better-auth/passkey": "^1.7.6",
-    "@fastify/cors": "^11.3.0",
     "@fastify/helmet": "^13.1.1",
     "@fastify/static": "^10.1.5",
     "@nestjs/apollo": "^14.0.2",

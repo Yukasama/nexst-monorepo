@@ -1,19 +1,10 @@
 /**
- * Reads and sanitizes the `returnTo` query param from the current URL.
- * Client-only: returns undefined during SSR/prerender so callers fall back to their default.
+ * Absolute URL to land on once signed in: the `returnTo` query param, or the dashboard.
+ * Browser-only. Comparing the parsed origin rejects every spelling of another host
+ * (`//evil.com`, `/\\evil.com`, a tab between the slashes, …).
  */
-export function getReturnTo(): string | undefined {
-  if (typeof window === "undefined") return undefined;
-
-  return sanitizeReturnTo(new URLSearchParams(window.location.search).get("returnTo") ?? undefined);
-}
-
-function sanitizeReturnTo(value: string | string[] | undefined): string | undefined {
-  const path = Array.isArray(value) ? value[0] : value;
-
-  if (path && path.startsWith("/") && !path.startsWith("//") && !path.startsWith("/\\")) {
-    return path;
-  }
-
-  return undefined;
+export function getReturnTo(): string {
+  const { origin, search } = window.location;
+  const url = URL.parse(new URLSearchParams(search).get("returnTo") ?? "/dashboard", origin);
+  return url?.origin === origin ? url.href : `${origin}/dashboard`;
 }

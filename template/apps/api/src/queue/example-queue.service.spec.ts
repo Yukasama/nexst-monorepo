@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import type { ContextLogger } from "#src/logging/context-logger.js";
+import type { ContextLogger } from "#src/core/logging/context-logger.js";
 import { ExampleQueueService } from "#src/queue/example-queue.service.js";
 
 describe("exampleQueueService", () => {

@@ -5,17 +5,16 @@ import { Test } from "@nestjs/testing";
 import { Logger } from "nestjs-pino";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { AppModule } from "#src/app.module.js";
-import { registerGraphqlEnums } from "#src/bootstrap/register-graphql-enums.js"; // @if auth
-import { addSecurity } from "#src/bootstrap/security.js";
-import { addSwagger } from "#src/bootstrap/swagger.js";
-import { PrismaService } from "#src/prisma/prisma.service.js";
+import { addSecurity } from "#src/core/bootstrap/security.js";
+import { addSwagger } from "#src/core/bootstrap/swagger.js";
+import { PrismaService } from "#src/core/prisma/prisma.service.js";
 
 // @if auth || worker
 const { fn: mockFn } = vi.hoisted(() => ({ fn: vi.fn }));
 // @endif
 
 // @if auth
-vi.mock("#src/auth/auth.js", () => ({
+vi.mock("#src/core/auth/auth.js", () => ({
   createAuth: mockFn(() => ({ api: { getSession: mockFn() }, options: {} })),
 }));
 // @endif
@@ -63,6 +62,7 @@ describe("appModule (wiring)", () => {
       $connect: vi.fn(),
       $disconnect: vi.fn(),
       $on: vi.fn(),
+      isHealthy: vi.fn().mockResolvedValue(true),
       onModuleDestroy: vi.fn(),
       onModuleInit: vi.fn(),
     };
@@ -75,7 +75,6 @@ describe("appModule (wiring)", () => {
     app = moduleRef.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
 
     await addSecurity(app);
-    registerGraphqlEnums(); // @if auth
     app.useLogger(app.get(Logger));
     addSwagger(app);
 
@@ -87,7 +86,32 @@ describe("appModule (wiring)", () => {
     await moduleRef?.close();
   });
 
-  it("compiles", () => {
-    expect(app).toBeDefined();
+  it("rate limits each client over REST and GraphQL in production", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    const rest = (ip: string) =>
+      app.inject({ headers: { "cf-connecting-ip": ip }, url: "/health/live" });
+    const graphql = (ip: string) =>
+      app.inject({
+        headers: { "cf-connecting-ip": ip },
+        method: "POST",
+        payload: { query: "{ health }" },
+        url: "/graphql",
+      });
+
+    try {
+      for (let request = 0; request < 100; request++) {
+        await rest("203.0.113.1");
+        await graphql("203.0.113.1");
+      }
+
+      expect((await rest("203.0.113.1")).json()).toMatchObject({ code: "TOO_MANY_REQUESTS" });
+      expect((await graphql("203.0.113.1")).json()).toMatchObject({
+        errors: [{ extensions: { code: "TOO_MANY_REQUESTS" } }],
+      });
+      expect((await rest("203.0.113.2")).statusCode).toBe(200);
+      expect((await graphql("203.0.113.2")).json()).toEqual({ data: { health: true } });
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });

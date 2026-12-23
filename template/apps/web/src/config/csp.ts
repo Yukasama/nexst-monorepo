@@ -1,7 +1,7 @@
 import "server-only";
 import { env } from "@/env";
 
-const isDev = process.env.NODE_ENV === "development";
+const isDev = env.NODE_ENV === "development";
 
 // next-themes 0.4.6 theme-init inline <script> for
 // <ThemeProvider attribute="class" disableTransitionOnChange /> (see

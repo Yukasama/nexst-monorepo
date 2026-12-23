@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { createGracefulShutdown } from "#src/lib/graceful-shutdown.js";
+import { createGracefulShutdown } from "#src/lib/graceful-shutdown.ts";
 
-vi.mock("#src/lib/logger.js", () => ({
+vi.mock("#src/lib/logger.ts", () => ({
   logger: {
     info: vi.fn(),
   },

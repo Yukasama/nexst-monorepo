@@ -22,8 +22,7 @@ let browserQueryClient: QueryClient | undefined;
 export function getQueryClient() {
   if (isServer) {
     return makeQueryClient();
-  } else {
-    browserQueryClient ??= makeQueryClient();
-    return browserQueryClient;
   }
+  browserQueryClient ??= makeQueryClient();
+  return browserQueryClient;
 }

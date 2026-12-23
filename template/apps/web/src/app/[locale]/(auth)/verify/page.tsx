@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { AuthCard } from "@/features/auth/auth-card";
 import { ResendVerificationButton } from "@/features/auth/resend-verification-button";
-import { getSession } from "@/lib/auth";
+import { getSession } from "@/lib/auth/session";
 
 /** Shown after sign-up: the API has mailed a verification link. */
 export default async function VerifyPage() {

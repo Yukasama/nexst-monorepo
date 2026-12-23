@@ -1,11 +1,10 @@
 import createMiddleware from "next-intl/middleware";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server"; // @if auth
-import { guestOnlyRoutes, publicPaths } from "./config/routes"; // @if auth
+import { guestOnlyRoutes, publicRoutes } from "./config/routes"; // @if auth
 import { routing } from "./i18n/routing";
-import { fetchSession } from "./lib/auth-server"; // @if auth
-import { createCspContext, redirectToSignIn } from "./lib/proxy-utils"; // @if auth
-// import { createCspContext } from "./lib/proxy-utils"; // @if !auth
+import { fetchSession } from "./lib/auth/session"; // @if auth
+import { createCspContext } from "./lib/proxy-utils";
 
 const i18nMiddleware = createMiddleware(routing);
 
@@ -22,13 +21,16 @@ async function handleRequest(request: NextRequest, requestWithCsp: NextRequest) 
     return i18nResponse;
   }
 
-  const { pathname } = request.nextUrl;
-  const locale = pathname.match(/^\/([^/]+)/)?.[1] ?? routing.defaultLocale;
-  const route = pathname.slice(locale.length + 1) || "/";
+  // A path without a locale was redirected above.
+  const { pathname, search } = request.nextUrl;
+  const [, locale, ...segments] = pathname.split("/");
+  const route = `/${segments.join("/")}`;
   const session = await fetchSession(request.headers.get("cookie"));
 
-  if (!session && !publicPaths.has(pathname)) {
-    return redirectToSignIn(request, pathname, locale);
+  if (!session && !publicRoutes.includes(route)) {
+    const signInUrl = new URL(`/${locale}/sign-in`, request.url);
+    signInUrl.searchParams.set("returnTo", route + search);
+    return NextResponse.redirect(signInUrl);
   }
 
   if (session && guestOnlyRoutes.includes(route)) {

@@ -12,7 +12,7 @@ import type {
   ReactNode,
   RefObject,
 } from "react";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Input } from "../input/input";
 import { Spinner } from "../spinner/spinner";
@@ -291,15 +291,9 @@ function SelectWithSearch({
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const allowBlurRef = useRef(false);
 
-  const filteredOptions = useMemo(
-    () =>
-      onSearchChange
-        ? options
-        : options.filter((option) =>
-            option.label.toLowerCase().includes(searchQuery.toLowerCase()),
-          ),
-    [onSearchChange, options, searchQuery],
-  );
+  const filteredOptions = onSearchChange
+    ? options
+    : options.filter((option) => option.label.toLowerCase().includes(searchQuery.toLowerCase()));
   const currentOption =
     selectedOption?.value === value
       ? selectedOption
@@ -321,7 +315,7 @@ function SelectWithSearch({
     );
   };
 
-  const handleSearchKeyDown = useCallback((event: KeyboardEvent<HTMLInputElement>) => {
+  const handleSearchKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (isArrowNavigationKey(event.key)) {
       allowBlurRef.current = true;
       return;
@@ -331,7 +325,7 @@ function SelectWithSearch({
       event.nativeEvent.stopImmediatePropagation();
     }
     allowBlurRef.current = false;
-  }, []);
+  };
 
   const handleOpenChange = (open: boolean) => {
     onOpenChange?.(open);
@@ -346,12 +340,12 @@ function SelectWithSearch({
     });
   };
 
-  const handleContentPointerDown = useCallback((event: PointerEvent<HTMLDivElement>) => {
+  const handleContentPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     const clickedInsideSearch = searchContainerRef.current?.contains(event.target as Node);
     allowBlurRef.current = !clickedInsideSearch;
-  }, []);
+  };
 
-  const handleSearchBlur = useCallback((event: FocusEvent<HTMLInputElement>) => {
+  const handleSearchBlur = (event: FocusEvent<HTMLInputElement>) => {
     if (allowBlurRef.current) {
       allowBlurRef.current = false;
       return;
@@ -360,10 +354,10 @@ function SelectWithSearch({
     requestAnimationFrame(() => {
       event.target.focus();
     });
-  }, []);
+  };
 
   const searchInput = (
-    // eslint-disable-next-line jsx-a11y/no-static-element-interactions
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- only keeps the click from reaching the select
     <div
       className="p-1"
       onMouseDown={(e) => {

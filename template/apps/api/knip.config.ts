@@ -7,9 +7,10 @@ const config: KnipConfig = createKnipConfig({
     "src/main.ts",
     "scripts/auth.cli.ts", // @if auth
     // Template building blocks, kept until the first feature uses them.
-    "src/auth/decorator/roles.decorator.ts", // @if auth
-    "src/errors/app-parse-uuid.pipe.ts",
-    "src/utils/pagination.input.ts",
+    "src/core/auth/decorator/is-email-verified.decorator.ts", // @if auth
+    "src/core/auth/decorator/roles.decorator.ts", // @if auth
+    "src/core/errors/app-parse-uuid.pipe.ts",
+    "src/core/utils/pagination.input.ts",
   ],
   ignoreBinaries: [
     "better-auth", // @if auth

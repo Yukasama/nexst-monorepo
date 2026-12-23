@@ -1,13 +1,12 @@
 import { createRedisConnectionOptions } from "@nexst/queues";
 import { Redis } from "ioredis";
-import { env } from "#src/env.js";
-import { logger } from "#src/lib/logger.js";
+import { env } from "#src/env.ts";
+import { logger } from "#src/lib/logger.ts";
 
 export const redis = new Redis(
   createRedisConnectionOptions({
     host: env.REDIS_HOST,
     port: env.REDIS_PORT,
-    retryLimit: env.REDIS_RETRY_LIMIT,
   }),
 );
 

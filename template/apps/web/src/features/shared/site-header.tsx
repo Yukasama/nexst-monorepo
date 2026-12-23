@@ -1,9 +1,10 @@
 import { getTranslations } from "next-intl/server";
+// import { connection } from "next/server"; // @if !auth
 import { buttonVariants } from "@/components/button/button-variants"; // @if auth
-import { siteConfig } from "@/config/site";
+import { SITE_NAME } from "@/config/metadata";
 import { SignOutButton } from "@/features/auth/sign-out-button"; // @if auth
 import { Link } from "@/i18n/navigation";
-import { getSession } from "@/lib/auth"; // @if auth
+import { getSession } from "@/lib/auth/session"; // @if auth
 import { ThemeToggle } from "./theme-toggle";
 
 /** The header bar without session-dependent content, also used as the Suspense fallback. */
@@ -18,13 +19,19 @@ export function HeaderFrame({ children }: Readonly<{ children?: React.ReactNode 
 }
 
 export async function SiteHeader() {
-  const t = await getTranslations("Header");
-  const session = await getSession(); // @if auth
+  // @if auth
+  const [t, session] = await Promise.all([getTranslations("Header"), getSession()]);
+  // @endif
+  // @if !auth
+  // // A fully static page has no nonce on its inline scripts, so the CSP would block them.
+  // await connection();
+  // const t = await getTranslations("Header");
+  // @endif
 
   return (
     <HeaderFrame>
       <Link className="text-base font-semibold tracking-tight" href="/">
-        {siteConfig.name}
+        {SITE_NAME}
       </Link>
       <nav aria-label={t("navigation")} className="flex items-center gap-2">
         <ThemeToggle />

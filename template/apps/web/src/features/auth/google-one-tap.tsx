@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { authClient, isGoogleEnabled } from "@/lib/auth-client";
+import { authClient, isGoogleEnabled } from "@/lib/auth/auth-client";
 
 /** Shows Google One Tap to signed-out visitors. Renders nothing itself. */
 export function GoogleOneTap() {

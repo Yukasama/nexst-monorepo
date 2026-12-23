@@ -54,14 +54,13 @@ function Textarea(props: TextareaProps) {
   const hasError = Boolean(error);
   const hasSuccess = isSuccess && !hasError;
 
-  const describedBy =
-    [
-      hasError && `${textareaId}-error`,
-      hasSuccess && `${textareaId}-success`,
-      hint && !hasError && `${textareaId}-hint`,
-    ]
-      .filter(Boolean)
-      .join(" ") || undefined;
+  const describedBy = [
+    hasError && `${textareaId}-error`,
+    hasSuccess && `${textareaId}-success`,
+    hint && !hasError && `${textareaId}-hint`,
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   const state = disabled ? "disabled" : hasError ? "error" : hasSuccess ? "success" : "default";
 
@@ -82,7 +81,7 @@ function Textarea(props: TextareaProps) {
       <div className={cn(FRAME_BASE, FRAME_SIZE[size], FRAME_STATE[state], frameClassName)}>
         <textarea
           {...textareaProps}
-          aria-describedby={describedBy}
+          aria-describedby={describedBy || undefined}
           aria-invalid={hasError}
           className={cn(
             TEXTAREA_BASE,

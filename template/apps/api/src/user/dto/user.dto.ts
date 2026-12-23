@@ -1,5 +1,7 @@
-import { Field, ID, ObjectType } from "@nestjs/graphql";
+import { Field, ID, ObjectType, registerEnumType } from "@nestjs/graphql";
 import { UserRole } from "#src/generated/prisma/client.js";
+
+registerEnumType(UserRole, { name: "UserRole" });
 
 @ObjectType("User")
 export class UserDto {

@@ -1,12 +1,12 @@
 import pino from "pino";
-import { env } from "#src/env.js";
+import { env } from "#src/env.ts";
 
 export const logger = pino({
   formatters: {
     level: (label: string) => ({ level: label.toUpperCase() }),
   },
   level: env.LOG_LEVEL,
-  ...(process.env.NODE_ENV !== "production" && {
+  ...(env.NODE_ENV !== "production" && {
     transport: {
       options: {
         colorize: true,

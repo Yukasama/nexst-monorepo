@@ -4,10 +4,10 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Suspense } from "react";
 import { Toaster } from "@/components/toast/toaster";
+import { METADATA } from "@/config/metadata";
 import { Provider } from "@/features/shared/provider";
 import { HeaderFrame, SiteHeader } from "@/features/shared/site-header";
 import { routing } from "@/i18n/routing";
-import { constructMetadata } from "@/lib/metadata";
 import { cn } from "@/lib/utils";
 import "../globals.css";
 
@@ -17,7 +17,7 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
-export const metadata = constructMetadata();
+export const metadata = METADATA;
 export const viewport = {
   themeColor: [
     { color: "white", media: "(prefers-color-scheme: light)" },

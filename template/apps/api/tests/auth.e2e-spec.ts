@@ -3,7 +3,7 @@ import { API_URL, graphql } from "#tests/helpers/api.js";
 
 /**
  * Needs the API running with NODE_ENV=test so sign-up skips the verification
- * mail (see `buildBaseAuthOptions`).
+ * mail (see `createAuth`).
  */
 describe("auth (e2e)", () => {
   const email = `e2e-${randomUUID()}@example.com`;

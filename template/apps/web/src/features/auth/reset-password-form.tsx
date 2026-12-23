@@ -3,14 +3,13 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { Alert } from "@/components/alert/alert";
 import { Button } from "@/components/button/button";
 import { Input } from "@/components/input/input";
 import { useRouter } from "@/i18n/navigation";
-import { authClient, type AuthError } from "@/lib/auth-client";
-import { authFallbackMessage } from "./lib/auth-error";
+import { authClient, type AuthError } from "@/lib/auth/auth-client";
+import { authErrorMessage } from "./lib/auth-error";
 import { createNewPasswordSchema, type NewPasswordProps } from "./lib/validator";
 
 export function ResetPasswordForm({ token }: Readonly<{ token: string }>) {
@@ -18,7 +17,7 @@ export function ResetPasswordForm({ token }: Readonly<{ token: string }>) {
   const t = useTranslations("Auth.ResetPassword");
   const tErrors = useTranslations("Auth.Errors");
   const tAll = useTranslations();
-  const schema = useMemo(() => createNewPasswordSchema(tAll), [tAll]);
+  const schema = createNewPasswordSchema(tAll);
 
   const { formState, handleSubmit, register } = useForm<NewPasswordProps>({
     defaultValues: { confirmPassword: "", password: "" },
@@ -35,7 +34,7 @@ export function ResetPasswordForm({ token }: Readonly<{ token: string }>) {
 
   return (
     <div className="w-full">
-      {error ? <Alert message={authFallbackMessage(error, tErrors)} variant="error" /> : null}
+      {error ? <Alert message={authErrorMessage(error, tErrors)} variant="error" /> : null}
       <form className="space-y-3.5" noValidate onSubmit={handleSubmit((data) => mutate(data))}>
         <Input
           autoComplete="new-password"

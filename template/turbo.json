@@ -17,6 +17,7 @@
     },
     "lint": {
       "dependsOn": ["transit"],
+      "inputs": ["$TURBO_DEFAULT$", "src/generated/**"],
       "outputs": []
     },
     "lint:fix": {

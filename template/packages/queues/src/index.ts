@@ -1,3 +1,3 @@
-export * from "./example-job.js";
-export * from "./queue-names.js";
-export * from "./redis-connection.js";
+export * from "./example-job.ts";
+export * from "./queue-names.ts";
+export * from "./redis-connection.ts";

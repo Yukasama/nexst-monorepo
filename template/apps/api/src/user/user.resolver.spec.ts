@@ -1,4 +1,4 @@
-import { makeSession } from "#src/auth/testing/make-session.js";
+import { makeSession } from "#src/core/auth/testing/make-session.js";
 import { UserRole } from "#src/generated/prisma/client.js";
 import { UserResolver } from "#src/user/user.resolver.js";
 
